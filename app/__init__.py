@@ -2,6 +2,7 @@ from flask import Flask, render_template
 
 from .config import get_config
 from .extensions import db, migrate
+from .routes.api import api_bp
 from .routes.main import main_bp
 
 
@@ -27,6 +28,7 @@ def register_extensions(app):
 
 def register_blueprints(app):
     app.register_blueprint(main_bp)
+    app.register_blueprint(api_bp)
 
 
 def register_error_handlers(app):

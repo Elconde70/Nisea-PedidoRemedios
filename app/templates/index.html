@@ -4,39 +4,28 @@
 {% from "components/empty_state.html" import empty_state %}
 
 {% block content %}
-  <section class="grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-start">
+  <section class="grid gap-6 lg:grid-cols-[1fr_0.85fr] lg:items-start">
     <div class="space-y-5">
       <div class="max-w-2xl">
-        <p class="text-sm font-semibold uppercase tracking-normal text-brand-red">Fase 1</p>
-        <h1 class="mt-2 text-3xl font-semibold leading-tight text-slate-950 sm:text-4xl">Base lista para construir el flujo de medicamentos</h1>
-        <p class="mt-4 text-base leading-7 text-slate-600">Esta pantalla confirma la estructura inicial Flask, los estilos locales y la navegacion responsiva. Las funciones de negocio empiezan en fases posteriores.</p>
+        <p class="text-sm font-semibold uppercase tracking-normal text-brand-red">Fase 3</p>
+        <h1 class="mt-2 text-3xl font-semibold leading-tight text-slate-950 sm:text-4xl">Catalogo inteligente de medicamentos</h1>
+        <p class="mt-4 text-base leading-7 text-slate-600">Elegir un medicamento carga sus presentaciones como una unidad: tipo, dosis, unidad y cajas permanecen juntas.</p>
       </div>
 
-      {{ alert("Base operativa", "La aplicacion ya responde, carga plantillas y usa assets locales compilados.", "success") }}
+      {{ alert("Seleccion segura", "Si hay una presentacion se completa sola; si hay varias se elige desde tarjetas; si no hay historial se habilita la carga manual.", "success") }}
 
-      <div class="grid gap-3 sm:grid-cols-2">
-        {% for section in sections %}
-          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-soft">
-            <div class="flex min-h-28 flex-col justify-between gap-4">
-              <div>
-                <h2 class="text-lg font-semibold text-slate-950">{{ section.title }}</h2>
-                <p class="mt-2 text-sm leading-6 text-slate-600">{{ section.description }}</p>
-              </div>
-              <div class="flex items-center justify-between gap-3">
-                <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">{{ section.label }}</span>
-                {{ button("Abrir", disabled=true) }}
-              </div>
-            </div>
-          </article>
+      <div class="grid gap-4" data-catalog-root>
+        {% for index in range(1, 3) %}
+          {% include "components/medication_catalog_form.html" %}
         {% endfor %}
       </div>
     </div>
 
     <aside class="rounded-lg border border-slate-200 bg-white p-5 shadow-soft">
       {{ empty_state(
-        "Sin datos todavia",
-        "Esta fase no crea base de datos ni solicitudes. El espacio queda preparado para el modelo normalizado de la Fase 2.",
-        "Estado inicial"
+        "Todavia no crea solicitudes",
+        "Esta fase solo valida el catalogo y las presentaciones. Guardar pedidos completos queda para fases posteriores.",
+        "Alcance"
       ) }}
     </aside>
   </section>

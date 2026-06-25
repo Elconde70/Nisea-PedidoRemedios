@@ -4,7 +4,7 @@ Aplicacion web Flask para solicitud y seguimiento de medicamentos.
 
 ## Estado
 
-Fase 2: base Flask responsive con modelo de datos normalizado y migracion inicial, sin formularios de negocio ni envio de correo.
+Fase 3: catalogo inteligente de medicamentos y presentaciones, sin guardado de solicitudes ni envio de correo.
 
 ## Requisitos
 

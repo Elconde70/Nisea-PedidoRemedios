@@ -6,47 +6,49 @@ Proyecto: aplicacion web de solicitud y seguimiento de medicamentos.
 
 Archivo rector: `PLAN_DESARROLLO_APP_MEDICAMENTOS_CODEX.md`.
 
-Estado actual: Fase 2 completada. Existe una base Flask responsive con SQLAlchemy, migracion inicial y modelo de datos normalizado, sin formularios de negocio ni envio de correo.
+Estado actual: Fase 3 completada. Existe una base Flask responsive con modelo normalizado y catalogo inteligente de medicamentos/presentaciones, sin guardado de solicitudes ni envio de correo.
 
 ## Fase actual
 
-### Fase 2. Modelo de datos, migraciones y repositorios
+### Fase 3. Catalogo inteligente de medicamentos y presentaciones
 
 Resultado: completada.
 
-Se incorporo SQLAlchemy, Flask-Migrate/Alembic y una migracion inicial reproducible para SQLite. El esquema reemplaza la estructura rigida de tres medicamentos por fila con entidades normalizadas y relaciones explicitas.
+Se implemento la API y la interfaz inicial para buscar medicamentos, crear medicamentos, consultar presentaciones y guardar nuevas presentaciones. La seleccion mantiene tipo, dosis, unidad y cajas como una unidad indivisible.
 
 ## Funciones implementadas
 
-- Extension `db` con Flask-SQLAlchemy y `migrate` con Flask-Migrate.
-- Configuracion `DATABASE_URL` y SQLite por defecto.
-- Modelos `Patient`, `Doctor`, `Medication`, `MedicationPresentation`, `MedicationRequest`, `MedicationRequestItem`, `OutboxMessage` y `AuditEvent`.
-- Restricciones unicas para email de medico, nombre normalizado de medicamento, presentacion exacta, codigo publico e hash de idempotencia.
-- Validaciones de integridad para cajas, intentos y solicitud con al menos un item.
-- Normalizacion de nombres, emails y unidades controladas.
-- Copia historica de nombre, tipo, dosis, unidad y cajas en items de solicitud.
-- Migracion Alembic inicial en `migrations/versions/262e6a32f56c_crear_modelo_inicial.py`.
-- Pruebas de entidades, relaciones, restricciones, copia historica, hash, codigo publico y migracion desde base vacia.
+- API `GET /api/medications/catalog`.
+- API `GET /api/medications/<id>/presentations`.
+- API `POST /api/medications`.
+- API `POST /api/medications/<id>/presentations`.
+- Servicio `app/services/medication_catalog.py` con normalizacion y serializacion de presentaciones.
+- Buscador mobile first de medicamentos en la pantalla inicial.
+- Dos formularios independientes para evitar mezcla de respuestas simultaneas.
+- Comportamiento de una presentacion: autocompleta campos.
+- Comportamiento de varias presentaciones: muestra tarjetas y solo autoselecciona si hay predeterminada explicita.
+- Comportamiento sin historial: habilita carga manual.
+- JavaScript sin `innerHTML` para datos externos y con tokens anti-carrera por formulario.
+- Guardado de nuevas presentaciones desde carga manual.
 
 ## Pruebas y verificaciones ejecutadas
 
-- `pip install -r requirements.txt`: correcto.
 - `npm run build`: correcto.
-- `python -m py_compile wsgi.py app/__init__.py app/config.py app/extensions.py app/models/*.py app/routes/main.py`: correcto.
-- `python -m pytest`: 14 tests pasaron.
-- `python -m flask --app wsgi:app db upgrade`: correcto sobre SQLite local.
-- Migracion desde SQLite vacio validada en base temporal por test automatizado.
+- `python -m py_compile wsgi.py app/__init__.py app/routes/api.py app/services/medication_catalog.py tests/test_medication_api.py tests/test_pages.py`: correcto.
+- `python -m pytest`: 23 tests pasaron.
+- Prueba HTTP local en `http://127.0.0.1:5500/`: pagina inicial HTTP 200.
+- Prueba HTTP local en `http://127.0.0.1:5500/api/medications/catalog`: API HTTP 200.
 
 ## Resultado
 
-Modelo de datos creado y verificado. No se implementaron formularios completos, catalogo inteligente ni envio de correo.
+Catalogo inteligente creado y verificado. No se implemento guardado de solicitudes ni envio de correo.
 
 ## Limitaciones conocidas
 
+- La pantalla permite probar catalogo y presentaciones, pero no crea solicitudes.
 - La base local generada por `db upgrade` queda bajo `instance/` y no se versiona.
-- No hay interfaz para cargar datos; eso corresponde a fases posteriores.
-- No hay envio real de correo ni bandeja operativa; en esta fase solo existe el modelo `OutboxMessage`.
+- No hay envio real de correo ni bandeja operativa; eso corresponde a fases posteriores.
 
 ## Proxima fase
 
-Fase 3. Catalogo inteligente de medicamentos y presentaciones.
+Fase 4. Gestion del paciente y medicos.

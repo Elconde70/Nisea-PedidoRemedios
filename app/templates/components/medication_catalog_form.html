@@ -1,0 +1,54 @@
+<section class="rounded-lg border border-slate-200 bg-white p-4 shadow-soft" data-medication-form>
+  <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <h2 class="text-lg font-semibold text-slate-950">Medicamento {{ index }}</h2>
+      <p class="text-sm text-slate-500">Busqueda y presentacion independiente.</p>
+    </div>
+    <span class="w-fit rounded-md bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600" data-status>Sin seleccionar</span>
+  </div>
+
+  <div class="mt-4 grid gap-4">
+    <div>
+      <label class="text-sm font-medium text-slate-800">Buscar medicamento</label>
+      <div class="mt-2 flex flex-col gap-2 sm:flex-row">
+        <input class="min-h-11 w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-950 focus:border-brand-red focus:outline-none focus:ring-2 focus:ring-red-100" type="search" autocomplete="off" data-medication-search placeholder="Ejemplo: Losartan">
+        <button class="min-h-11 rounded-md bg-brand-red px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500" type="button" data-create-medication>Crear</button>
+      </div>
+      <p class="mt-1 text-sm text-slate-500" data-search-message>Escribi al menos dos letras para buscar.</p>
+      <ul class="mt-2 hidden max-h-56 overflow-y-auto rounded-md border border-slate-200 bg-white" data-medication-results></ul>
+    </div>
+
+    <div class="grid gap-3" data-presentation-area>
+      <div class="rounded-md border border-dashed border-slate-300 p-4 text-sm text-slate-500">Selecciona un medicamento para ver presentaciones.</div>
+    </div>
+
+    <div class="grid gap-3 rounded-md border border-slate-200 bg-slate-50 p-3" data-manual-fields>
+      <div class="flex items-center justify-between gap-3">
+        <h3 class="text-sm font-semibold text-slate-900">Presentacion seleccionada o manual</h3>
+        <button class="text-sm font-semibold text-brand-red hover:text-red-700" type="button" data-edit-presentation>Editar</button>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-4">
+        <label class="grid gap-1 text-sm font-medium text-slate-700">
+          Tipo
+          <input class="min-h-11 rounded-md border border-slate-300 px-3 py-2 text-base" data-field="type" disabled>
+        </label>
+        <label class="grid gap-1 text-sm font-medium text-slate-700">
+          Dosis
+          <input class="min-h-11 rounded-md border border-slate-300 px-3 py-2 text-base" data-field="dose_value" inputmode="decimal" disabled>
+        </label>
+        <label class="grid gap-1 text-sm font-medium text-slate-700">
+          Unidad
+          <input class="min-h-11 rounded-md border border-slate-300 px-3 py-2 text-base" data-field="dose_unit" disabled>
+        </label>
+        <label class="grid gap-1 text-sm font-medium text-slate-700">
+          Cajas
+          <input class="min-h-11 rounded-md border border-slate-300 px-3 py-2 text-base" data-field="default_boxes" inputmode="numeric" disabled>
+        </label>
+      </div>
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <p class="text-sm text-slate-500" data-selected-message>Sin presentacion cargada.</p>
+        <button class="min-h-11 rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400" type="button" data-save-presentation disabled>Guardar presentacion</button>
+      </div>
+    </div>
+  </div>
+</section>
