@@ -20,10 +20,10 @@ python -m pip install -r requirements.txt
 npm install
 npm run build
 python -m flask --app wsgi:app db upgrade
-python -m flask --app wsgi:app run
+python -m flask --app wsgi:app run --port 5500
 ```
 
-La aplicacion queda disponible en `http://127.0.0.1:5000/`.
+La aplicacion queda disponible en `http://127.0.0.1:5500/`.
 
 ## Pruebas
 
@@ -36,7 +36,7 @@ npm run build
 
 - `npm run build`: compila CSS local y copia JavaScript final.
 - `python -m flask --app wsgi:app db upgrade`: aplica migraciones sobre SQLite.
-- `python -m flask --app wsgi:app run`: inicia Flask en desarrollo.
+- `python -m flask --app wsgi:app run --port 5500`: inicia Flask en desarrollo.
 - `python -m pytest`: ejecuta pruebas.
 
 ## Variables de entorno

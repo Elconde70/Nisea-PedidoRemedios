@@ -23,6 +23,10 @@ Construir una aplicacion web simple, responsiva y alojable en VM para solicitar 
 | Configuracion | Variables de entorno y `.env.example` |
 | Pruebas | Pytest |
 
+## Puertos
+
+Por compatibilidad con la VM del usuario, no usar el puerto `5000` para esta aplicacion. En desarrollo, pruebas manuales y despliegue interno se debe usar `5500` o superior, salvo que se documente una excepcion puntual.
+
 ## Limites iniciales
 
 No incorporar durante las primeras fases:
