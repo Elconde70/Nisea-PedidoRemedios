@@ -1,0 +1,25 @@
+@import "tailwindcss";
+@plugin "flowbite/plugin";
+@source "../../../app/templates";
+@source "../../../app/static/src";
+@source "../../../node_modules/flowbite";
+
+:root {
+  --color-brand-red: 185 28 28;
+  --color-brand-dark: 17 24 39;
+  --color-brand-muted: 100 116 139;
+}
+
+html,
+body {
+  overflow-x: hidden;
+}
+
+body {
+  min-width: 320px;
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}

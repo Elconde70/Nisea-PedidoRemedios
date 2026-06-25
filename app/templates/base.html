@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#b91c1c">
+    <title>{{ title or config.APP_NAME }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dist/app.css') }}">
+  </head>
+  <body class="min-h-screen bg-slate-50 text-slate-950 antialiased">
+    <div class="min-h-screen pb-24 md:pb-0">
+      <header class="border-b border-slate-200 bg-white">
+        <nav class="mx-auto flex min-h-16 w-full max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8" aria-label="Principal">
+          <a class="flex min-w-0 items-center gap-3" href="{{ url_for('main.index') }}">
+            <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-brand-red text-sm font-semibold text-white">PM</span>
+            <span class="min-w-0">
+              <span class="block truncate text-base font-semibold">Pedido de Medicamentos</span>
+              <span class="block truncate text-xs text-slate-500">Base de trabajo</span>
+            </span>
+          </a>
+          <div class="hidden items-center gap-2 md:flex">
+            <a class="rounded-md px-3 py-2 text-sm font-medium text-brand-red hover:bg-red-50" href="{{ url_for('main.index') }}">Inicio</a>
+            <span class="rounded-md px-3 py-2 text-sm text-slate-500">Fase 1</span>
+          </div>
+        </nav>
+      </header>
+
+      <main class="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+
+    {% include "components/bottom_navigation.html" %}
+    <script src="{{ url_for('static', filename='dist/app.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='dist/flowbite.min.js') }}" defer></script>
+  </body>
+</html>

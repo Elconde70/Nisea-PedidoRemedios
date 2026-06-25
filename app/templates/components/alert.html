@@ -1,0 +1,11 @@
+{% macro alert(title, message, kind="info") -%}
+  {% set styles = {
+    "success": "border-red-200 bg-red-50 text-red-950",
+    "info": "border-slate-200 bg-white text-slate-800",
+    "warning": "border-amber-200 bg-amber-50 text-amber-950"
+  } %}
+  <div class="rounded-lg border p-4 {{ styles.get(kind, styles["info"]) }}" role="status">
+    <p class="text-sm font-semibold">{{ title }}</p>
+    <p class="mt-1 text-sm leading-6">{{ message }}</p>
+  </div>
+{%- endmacro %}

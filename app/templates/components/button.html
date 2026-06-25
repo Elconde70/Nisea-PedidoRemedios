@@ -1,0 +1,10 @@
+{% macro button(text, href="#", variant="primary", disabled=false) -%}
+  {% set base = "inline-flex min-h-11 items-center justify-center rounded-md px-4 py-2 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-brand-red focus:ring-offset-2" %}
+  {% if disabled %}
+    <button class="{{ base }} cursor-not-allowed bg-slate-100 text-slate-400" type="button" disabled>{{ text }}</button>
+  {% elif variant == "secondary" %}
+    <a class="{{ base }} border border-slate-300 bg-white text-slate-800 hover:bg-slate-50" href="{{ href }}">{{ text }}</a>
+  {% else %}
+    <a class="{{ base }} bg-brand-red text-white hover:bg-red-700" href="{{ href }}">{{ text }}</a>
+  {% endif %}
+{%- endmacro %}
