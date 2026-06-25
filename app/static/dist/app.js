@@ -244,7 +244,217 @@ const medicationCatalog = {
   }
 };
 
+const requestForm = {
+  createNode(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  },
+
+  field(item, name) {
+    return item.querySelector(`[data-item-field='${name}']`);
+  },
+
+  setItemMessage(item, message) {
+    item.querySelector("[data-item-message]").textContent = message;
+  },
+
+  addOption(select, value, text, data = {}) {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = text;
+    Object.entries(data).forEach(([key, itemValue]) => {
+      option.dataset[key] = itemValue;
+    });
+    select.append(option);
+    return option;
+  },
+
+  renumber(root) {
+    root.querySelectorAll("[data-request-item]").forEach((item, index) => {
+      item.querySelector("[data-item-title]").textContent = `Medicamento ${index + 1}`;
+      item.querySelector("[data-remove-item]").disabled = root.querySelectorAll("[data-request-item]").length === 1;
+    });
+  },
+
+  addItem(root) {
+    const template = root.querySelector("[data-request-item-template]");
+    const item = template.content.firstElementChild.cloneNode(true);
+    root.querySelector("[data-request-items]").append(item);
+    this.bindItem(root, item);
+    this.renumber(root);
+    this.updateSummary(root);
+  },
+
+  clearItemFields(item) {
+    item.dataset.presentationId = "";
+    ["presentation_type", "dose_value", "dose_unit", "boxes"].forEach((name) => {
+      this.field(item, name).value = "";
+    });
+  },
+
+  fillItemFromPresentation(item, presentation) {
+    item.dataset.presentationId = presentation.id;
+    this.field(item, "presentation_type").value = presentation.type;
+    this.field(item, "dose_value").value = presentation.dose_value;
+    this.field(item, "dose_unit").value = presentation.dose_unit;
+    this.field(item, "boxes").value = presentation.default_boxes;
+    this.setItemMessage(item, presentation.label);
+  },
+
+  async loadPresentations(root, item) {
+    const medicationId = item.querySelector("[data-item-medication]").value;
+    const select = item.querySelector("[data-item-presentation]");
+    select.replaceChildren();
+    this.clearItemFields(item);
+    if (!medicationId) {
+      this.addOption(select, "", "Selecciona medicamento");
+      select.disabled = true;
+      this.updateSummary(root);
+      return;
+    }
+
+    this.addOption(select, "", "Cargando...");
+    select.disabled = true;
+    const token = crypto.randomUUID();
+    item.dataset.loadToken = token;
+    try {
+      const payload = await medicationCatalog.request(`/api/medications/${medicationId}/presentations`);
+      if (item.dataset.loadToken !== token) return;
+      item.dataset.presentations = JSON.stringify(payload.presentations);
+      select.replaceChildren();
+      this.addOption(select, "", payload.presentations.length ? "Elegir presentacion" : "Carga manual");
+      payload.presentations.forEach((presentation) => {
+        this.addOption(select, String(presentation.id), presentation.label);
+      });
+      select.disabled = false;
+
+      const selected = payload.presentations.find((presentation) => presentation.id === payload.auto_selected_presentation_id);
+      if (selected) {
+        select.value = String(selected.id);
+        this.fillItemFromPresentation(item, selected);
+      } else {
+        this.setItemMessage(item, payload.presentations.length ? "Elige una presentacion." : "Carga una presentacion manual.");
+      }
+    } catch (error) {
+      if (item.dataset.loadToken !== token) return;
+      select.replaceChildren();
+      this.addOption(select, "", "Error al cargar");
+      this.setItemMessage(item, error.message);
+    } finally {
+      this.updateSummary(root);
+    }
+  },
+
+  selectPresentation(root, item) {
+    const presentationId = item.querySelector("[data-item-presentation]").value;
+    const presentations = JSON.parse(item.dataset.presentations || "[]");
+    const presentation = presentations.find((entry) => String(entry.id) === presentationId);
+    if (presentation) {
+      this.fillItemFromPresentation(item, presentation);
+    } else {
+      item.dataset.presentationId = "";
+      this.setItemMessage(item, "Carga una presentacion manual.");
+    }
+    this.updateSummary(root);
+  },
+
+  getItemPayload(item) {
+    return {
+      medication_id: item.querySelector("[data-item-medication]").value,
+      presentation_id: item.dataset.presentationId || null,
+      presentation_type: this.field(item, "presentation_type").value,
+      dose_value: this.field(item, "dose_value").value,
+      dose_unit: this.field(item, "dose_unit").value,
+      boxes: this.field(item, "boxes").value,
+      save_as_new_presentation: item.querySelector("[data-save-as-new]").checked
+    };
+  },
+
+  updateSummary(root) {
+    const summary = root.querySelector("[data-request-summary]");
+    summary.replaceChildren();
+    root.querySelectorAll("[data-request-item]").forEach((item, index) => {
+      const medication = item.querySelector("[data-item-medication]");
+      const name = medication.selectedOptions[0]?.textContent || "Medicamento";
+      const type = this.field(item, "presentation_type").value || "tipo";
+      const dose = this.field(item, "dose_value").value || "dosis";
+      const unit = this.field(item, "dose_unit").value || "unidad";
+      const boxes = this.field(item, "boxes").value || "cajas";
+      summary.append(this.createNode("li", "", `${index + 1}. ${name}: ${type}, ${dose} ${unit}, ${boxes} caja(s)`));
+    });
+  },
+
+  validate(root) {
+    const doctorId = root.querySelector("[data-request-doctor]").value;
+    if (!doctorId) return "Selecciona un medico.";
+    if (!root.querySelectorAll("[data-request-item]").length) return "Agrega al menos un medicamento.";
+    for (const item of root.querySelectorAll("[data-request-item]")) {
+      const payload = this.getItemPayload(item);
+      if (!payload.medication_id || !payload.presentation_type || !payload.dose_value || !payload.dose_unit || !payload.boxes) {
+        return "Completa todos los datos de cada medicamento.";
+      }
+    }
+    return "";
+  },
+
+  async save(root) {
+    const message = root.querySelector("[data-request-message]");
+    const button = root.querySelector("[data-save-request]");
+    const validation = this.validate(root);
+    if (validation) {
+      message.textContent = validation;
+      return;
+    }
+
+    button.disabled = true;
+    message.textContent = "Guardando solicitud...";
+    const body = {
+      doctor_id: root.querySelector("[data-request-doctor]").value,
+      allow_duplicates: root.querySelector("[data-allow-duplicates]").checked,
+      items: Array.from(root.querySelectorAll("[data-request-item]")).map((item) => this.getItemPayload(item))
+    };
+
+    try {
+      const payload = await medicationCatalog.request("/api/requests", {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+      message.textContent = `Solicitud ${payload.request.public_code} guardada como pendiente.`;
+    } catch (error) {
+      message.textContent = error.message;
+      button.disabled = false;
+    }
+  },
+
+  bindItem(root, item) {
+    item.querySelector("[data-item-medication]").addEventListener("change", () => this.loadPresentations(root, item));
+    item.querySelector("[data-item-presentation]").addEventListener("change", () => this.selectPresentation(root, item));
+    item.querySelector("[data-remove-item]").addEventListener("click", () => {
+      item.remove();
+      this.renumber(root);
+      this.updateSummary(root);
+    });
+    item.querySelectorAll("[data-item-field]").forEach((field) => {
+      field.addEventListener("input", () => this.updateSummary(root));
+    });
+  },
+
+  init() {
+    document.querySelectorAll("[data-request-form]").forEach((root) => {
+      root.querySelector("[data-add-item]").addEventListener("click", () => this.addItem(root));
+      root.querySelector("[data-request-editor]").addEventListener("submit", (event) => {
+        event.preventDefault();
+        this.save(root);
+      });
+      this.addItem(root);
+    });
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.dataset.appReady = "true";
   medicationCatalog.init();
+  requestForm.init();
 });

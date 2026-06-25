@@ -1,7 +1,7 @@
 <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 px-2 py-2 backdrop-blur md:hidden" aria-label="Navegacion movil">
   <div class="mx-auto grid max-w-md grid-cols-4 gap-1">
     <a class="rounded-md px-2 py-2 text-center text-xs font-medium text-brand-red" href="{{ url_for('main.index') }}">Inicio</a>
-    <span class="rounded-md px-2 py-2 text-center text-xs font-medium text-slate-400">Solicitar</span>
+    <a class="rounded-md px-2 py-2 text-center text-xs font-medium text-slate-700" href="{{ url_for('main.request_new') }}">Solicitar</a>
     <span class="rounded-md px-2 py-2 text-center text-xs font-medium text-slate-400">Historial</span>
     <a class="rounded-md px-2 py-2 text-center text-xs font-medium text-slate-700" href="{{ url_for('main.doctors_page') }}">Medicos</a>
   </div>

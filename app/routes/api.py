@@ -18,6 +18,7 @@ from app.services.patient_doctors import (
     update_active_patient,
     update_doctor,
 )
+from app.services.medication_requests import RequestError, create_pending_request, request_to_dict
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -29,6 +30,11 @@ def handle_catalog_error(error):
 
 @api_bp.errorhandler(DirectoryError)
 def handle_directory_error(error):
+    return jsonify({"ok": False, "error": str(error)}), error.status_code
+
+
+@api_bp.errorhandler(RequestError)
+def handle_request_error(error):
     return jsonify({"ok": False, "error": str(error)}), error.status_code
 
 
@@ -96,3 +102,9 @@ def doctors_deactivate(doctor_id):
 def doctors_reactivate(doctor_id):
     doctor = set_doctor_active(doctor_id, True)
     return jsonify({"ok": True, "doctor": doctor_to_dict(doctor)})
+
+
+@api_bp.post("/requests")
+def requests_create():
+    medication_request = create_pending_request(request.get_json(silent=True) or {})
+    return jsonify({"ok": True, "request": request_to_dict(medication_request)}), 201

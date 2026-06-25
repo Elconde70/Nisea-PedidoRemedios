@@ -47,3 +47,4 @@ def test_catalog_javascript_avoids_unsafe_html_and_stale_loads():
     assert "dataset.loadToken" in source
     assert "dataset.searchToken" in source
     assert "querySelectorAll(\"[data-medication-form]\")" in source
+    assert "data-request-form" in source

@@ -11,6 +11,7 @@ from app.services.patient_doctors import (
     update_active_patient,
     update_doctor,
 )
+from app.models import Medication
 
 main_bp = Blueprint("main", __name__)
 
@@ -115,3 +116,17 @@ def doctor_reactivate(doctor_id):
     set_doctor_active(doctor_id, True)
     flash("Medico reactivado.", "success")
     return redirect(url_for("main.doctors_page"))
+
+
+@main_bp.get("/solicitudes/nueva")
+def request_new():
+    patient = get_active_patient(create=True)
+    doctors = list_doctors(include_inactive=False)
+    medications = Medication.query.filter_by(active=True).order_by(Medication.normalized_name.asc()).all()
+    return render_template(
+        "request_form.html",
+        title="Nueva solicitud",
+        patient=patient,
+        doctors=doctors,
+        medications=medications,
+    )
