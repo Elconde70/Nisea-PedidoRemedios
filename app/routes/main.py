@@ -1,4 +1,16 @@
-from flask import Blueprint, current_app, jsonify, render_template
+from flask import Blueprint, current_app, flash, jsonify, redirect, render_template, request, url_for
+
+from app.services.patient_doctors import (
+    ADMIN_FIELDS,
+    DirectoryError,
+    create_doctor,
+    get_active_patient,
+    get_doctor_or_404,
+    list_doctors,
+    set_doctor_active,
+    update_active_patient,
+    update_doctor,
+)
 
 main_bp = Blueprint("main", __name__)
 
@@ -33,3 +45,73 @@ def index():
 @main_bp.get("/health")
 def health():
     return jsonify({"ok": True, "service": current_app.config["APP_NAME"]})
+
+
+@main_bp.route("/paciente", methods=["GET", "POST"])
+def patient_settings():
+    if request.method == "POST":
+        try:
+            update_active_patient(request.form)
+            flash("Paciente actualizado.", "success")
+            return redirect(url_for("main.patient_settings"))
+        except DirectoryError as error:
+            flash(str(error), "error")
+
+    patient = get_active_patient(create=True)
+    return render_template(
+        "patient_settings.html",
+        title="Paciente",
+        patient=patient,
+        admin_fields=ADMIN_FIELDS,
+    )
+
+
+@main_bp.route("/medicos", methods=["GET", "POST"])
+def doctors_page():
+    if request.method == "POST":
+        try:
+            create_doctor(request.form)
+            flash("Medico creado.", "success")
+            return redirect(url_for("main.doctors_page"))
+        except DirectoryError as error:
+            flash(str(error), "error")
+
+    return render_template(
+        "doctors.html",
+        title="Medicos",
+        doctors=list_doctors(include_inactive=True),
+        editing_doctor=None,
+    )
+
+
+@main_bp.route("/medicos/<int:doctor_id>/editar", methods=["GET", "POST"])
+def doctor_edit(doctor_id):
+    doctor = get_doctor_or_404(doctor_id)
+    if request.method == "POST":
+        try:
+            update_doctor(doctor_id, request.form)
+            flash("Medico actualizado.", "success")
+            return redirect(url_for("main.doctors_page"))
+        except DirectoryError as error:
+            flash(str(error), "error")
+
+    return render_template(
+        "doctors.html",
+        title="Editar medico",
+        doctors=list_doctors(include_inactive=True),
+        editing_doctor=doctor,
+    )
+
+
+@main_bp.post("/medicos/<int:doctor_id>/desactivar")
+def doctor_deactivate(doctor_id):
+    set_doctor_active(doctor_id, False)
+    flash("Medico desactivado.", "success")
+    return redirect(url_for("main.doctors_page"))
+
+
+@main_bp.post("/medicos/<int:doctor_id>/reactivar")
+def doctor_reactivate(doctor_id):
+    set_doctor_active(doctor_id, True)
+    flash("Medico reactivado.", "success")
+    return redirect(url_for("main.doctors_page"))

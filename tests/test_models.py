@@ -17,8 +17,8 @@ from app.models import (
 
 
 def persist_base_entities(db):
-    patient = Patient(full_name="Nisea Prospero", administrative_data={"dni": "ficticio"})
-    doctor = Doctor(title=" Dra. ", full_name=" Sonia Suaznabar ", email=" DOCTORA@example.COM ")
+    patient = Patient(full_name="Paciente Ejemplo", administrative_data={"dni": "ficticio"})
+    doctor = Doctor(title=" Dra. ", full_name=" Medica Ejemplo ", email=" DOCTORA@example.COM ")
     medication = Medication(display_name=" Losartan ")
     presentation = MedicationPresentation(
         medication=medication,
@@ -36,9 +36,9 @@ def persist_base_entities(db):
 def test_create_and_retrieve_entities_with_normalization(db):
     patient, doctor, medication, presentation = persist_base_entities(db)
 
-    assert db.session.get(Patient, patient.id).full_name == "Nisea Prospero"
+    assert db.session.get(Patient, patient.id).full_name == "Paciente Ejemplo"
     assert doctor.email == "doctora@example.com"
-    assert doctor.full_name == "Sonia Suaznabar"
+    assert doctor.full_name == "Medica Ejemplo"
     assert medication.display_name == "Losartan"
     assert medication.normalized_name == "losartan"
     assert presentation.type == "Comprimidos"
@@ -122,7 +122,7 @@ def test_request_relations_public_code_hash_outbox_and_audit(db):
     assert re.match(r"REQ-\d{8}-[0-9A-F]{6}", saved.public_code)
     assert len(saved.idempotency_hash) == 64
     assert saved.subject == "Solicitud de receta"
-    assert saved.patient.full_name == "Nisea Prospero"
+    assert saved.patient.full_name == "Paciente Ejemplo"
     assert saved.doctor.email == "doctora@example.com"
     assert saved.items[0].presentation_id == presentation.id
     assert saved.outbox_messages[0].recipient == "medico@example.com"
