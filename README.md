@@ -4,7 +4,7 @@ Aplicacion web Flask para solicitud y seguimiento de medicamentos.
 
 ## Estado
 
-Fase 1: base Flask responsive, sin base de datos ni funciones de negocio.
+Fase 2: base Flask responsive con modelo de datos normalizado y migracion inicial, sin formularios de negocio ni envio de correo.
 
 ## Requisitos
 
@@ -19,6 +19,7 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 npm install
 npm run build
+python -m flask --app wsgi:app db upgrade
 python -m flask --app wsgi:app run
 ```
 
@@ -34,6 +35,7 @@ npm run build
 ## Comandos utiles
 
 - `npm run build`: compila CSS local y copia JavaScript final.
+- `python -m flask --app wsgi:app db upgrade`: aplica migraciones sobre SQLite.
 - `python -m flask --app wsgi:app run`: inicia Flask en desarrollo.
 - `python -m pytest`: ejecuta pruebas.
 

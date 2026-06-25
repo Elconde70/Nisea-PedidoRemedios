@@ -6,47 +6,47 @@ Proyecto: aplicacion web de solicitud y seguimiento de medicamentos.
 
 Archivo rector: `PLAN_DESARROLLO_APP_MEDICAMENTOS_CODEX.md`.
 
-Estado actual: Fase 1 completada. Existe una base Flask responsive, con assets locales compilados y sin funciones de negocio.
+Estado actual: Fase 2 completada. Existe una base Flask responsive con SQLAlchemy, migracion inicial y modelo de datos normalizado, sin formularios de negocio ni envio de correo.
 
 ## Fase actual
 
-### Fase 1. Estructura Flask y base visual responsiva
+### Fase 2. Modelo de datos, migraciones y repositorios
 
 Resultado: completada.
 
-Se creo la aplicacion minima con app factory, configuracion por entorno, ruta de salud, pagina inicial, manejo basico de errores, componentes Jinja reutilizables, navegacion movil y assets compilados localmente con Tailwind CSS 4 y Flowbite.
+Se incorporo SQLAlchemy, Flask-Migrate/Alembic y una migracion inicial reproducible para SQLite. El esquema reemplaza la estructura rigida de tres medicamentos por fila con entidades normalizadas y relaciones explicitas.
 
 ## Funciones implementadas
 
-- `create_app()` con configuraciones `development`, `testing` y `production`.
-- Rutas `GET /` y `GET /health`.
-- Manejo de errores 404 y 500.
-- Plantilla base Jinja y pantalla inicial mobile first.
-- Componentes reutilizables: boton, alerta, empty state y navegacion inferior movil.
-- Paleta con variables CSS y acento rojo sobrio.
-- Tailwind CSS 4 y Flowbite integrados sin CDN obligatorio.
-- Scripts de build de CSS y JavaScript local.
-- Tests de rutas, plantillas, estaticos y contrato responsive.
+- Extension `db` con Flask-SQLAlchemy y `migrate` con Flask-Migrate.
+- Configuracion `DATABASE_URL` y SQLite por defecto.
+- Modelos `Patient`, `Doctor`, `Medication`, `MedicationPresentation`, `MedicationRequest`, `MedicationRequestItem`, `OutboxMessage` y `AuditEvent`.
+- Restricciones unicas para email de medico, nombre normalizado de medicamento, presentacion exacta, codigo publico e hash de idempotencia.
+- Validaciones de integridad para cajas, intentos y solicitud con al menos un item.
+- Normalizacion de nombres, emails y unidades controladas.
+- Copia historica de nombre, tipo, dosis, unidad y cajas en items de solicitud.
+- Migracion Alembic inicial en `migrations/versions/262e6a32f56c_crear_modelo_inicial.py`.
+- Pruebas de entidades, relaciones, restricciones, copia historica, hash, codigo publico y migracion desde base vacia.
 
 ## Pruebas y verificaciones ejecutadas
 
-- `npm install`: correcto, 0 vulnerabilidades reportadas.
+- `pip install -r requirements.txt`: correcto.
 - `npm run build`: correcto.
-- `python -m py_compile wsgi.py app/__init__.py app/config.py app/routes/main.py`: correcto.
-- `python -m pytest`: 6 tests pasaron.
-- Servidor Werkzeug efimero: `/health`, `/` y `/static/dist/app.css` respondieron HTTP 200.
-- Validacion responsive automatizada: viewport presente, sin CDN, `overflow-x:hidden`, `min-width:320px`, clases mobile/tablet y navegacion inferior movil.
+- `python -m py_compile wsgi.py app/__init__.py app/config.py app/extensions.py app/models/*.py app/routes/main.py`: correcto.
+- `python -m pytest`: 14 tests pasaron.
+- `python -m flask --app wsgi:app db upgrade`: correcto sobre SQLite local.
+- Migracion desde SQLite vacio validada en base temporal por test automatizado.
 
 ## Resultado
 
-Base Flask creada y verificada. No se implemento base de datos ni funciones de negocio.
+Modelo de datos creado y verificado. No se implementaron formularios completos, catalogo inteligente ni envio de correo.
 
 ## Limitaciones conocidas
 
-- No se realizo captura visual con navegador automatizado porque el browser plugin no estuvo disponible en esta sesion.
-- La validacion responsive de Fase 1 quedo cubierta por inspeccion automatizada de HTML/CSS y rutas servidas.
-- La aplicacion aun no contiene base de datos ni modelos; eso corresponde a la Fase 2.
+- La base local generada por `db upgrade` queda bajo `instance/` y no se versiona.
+- No hay interfaz para cargar datos; eso corresponde a fases posteriores.
+- No hay envio real de correo ni bandeja operativa; en esta fase solo existe el modelo `OutboxMessage`.
 
 ## Proxima fase
 
-Fase 2. Modelo de datos, migraciones y repositorios.
+Fase 3. Catalogo inteligente de medicamentos y presentaciones.

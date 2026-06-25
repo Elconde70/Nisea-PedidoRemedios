@@ -1,17 +1,28 @@
 from flask import Flask, render_template
 
 from .config import get_config
+from .extensions import db, migrate
 from .routes.main import main_bp
 
 
-def create_app(config_name=None):
+def create_app(config_name=None, config_overrides=None):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_object(get_config(config_name))
+    if config_overrides:
+        app.config.update(config_overrides)
 
+    register_extensions(app)
     register_blueprints(app)
     register_error_handlers(app)
 
     return app
+
+
+def register_extensions(app):
+    db.init_app(app)
+    migrate.init_app(app, db)
+
+    from . import models  # noqa: F401
 
 
 def register_blueprints(app):
