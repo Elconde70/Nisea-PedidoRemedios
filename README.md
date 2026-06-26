@@ -4,7 +4,7 @@ Aplicacion web Flask para solicitud y seguimiento de medicamentos.
 
 ## Estado
 
-Fase 6: solicitud, vista previa segura de correo, envio por proveedor configurable y bandeja de salida con reintentos.
+Fase 7: solicitud, correo, bandeja de salida, historial, detalle y estados individuales por medicamento.
 
 ## Requisitos
 

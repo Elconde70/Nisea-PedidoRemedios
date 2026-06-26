@@ -13,6 +13,12 @@ from app.services.patient_doctors import (
 )
 from app.models import Medication, OutboxMessage
 from app.services.email_outbox import EmailOutboxError, preview_request_email
+from app.services.request_history import (
+    HistoryError,
+    ITEM_STATUSES,
+    filtered_requests,
+    get_request_detail_or_error,
+)
 
 main_bp = Blueprint("main", __name__)
 
@@ -26,9 +32,9 @@ def index():
             "label": "Disponible",
         },
         {
-            "title": "Bandeja de salida",
-            "description": "Revisar envios, errores y reintentos.",
-            "label": "Fase 6",
+            "title": "Historial",
+            "description": "Consultar solicitudes, detalles y estados por medicamento.",
+            "label": "Disponible",
         },
         {
             "title": "Calendario",
@@ -154,3 +160,50 @@ def request_email_preview(request_id):
 def outbox_page():
     messages = OutboxMessage.query.order_by(OutboxMessage.created_at.desc(), OutboxMessage.id.desc()).all()
     return render_template("outbox.html", title="Bandeja de salida", messages=messages)
+
+
+@main_bp.get("/historial")
+def request_history():
+    filters = {
+        "q": request.args.get("q", "").strip(),
+        "doctor_id": request.args.get("doctor_id", "").strip(),
+        "item_status": request.args.get("item_status", "").strip(),
+        "request_status": request.args.get("request_status", "").strip(),
+        "date_from": request.args.get("date_from", "").strip(),
+        "date_to": request.args.get("date_to", "").strip(),
+    }
+    try:
+        pagination, requests = filtered_requests(
+            filters=filters,
+            page=request.args.get("page", 1),
+            per_page=10,
+        )
+    except (HistoryError, ValueError) as error:
+        flash(str(error), "error")
+        filters = {key: "" for key in filters}
+        pagination, requests = filtered_requests(per_page=10)
+
+    return render_template(
+        "request_history.html",
+        title="Historial",
+        requests=requests,
+        pagination=pagination,
+        filters=filters,
+        doctors=list_doctors(include_inactive=True),
+        item_statuses=ITEM_STATUSES,
+    )
+
+
+@main_bp.get("/solicitudes/<int:request_id>")
+def request_detail(request_id):
+    try:
+        detail = get_request_detail_or_error(request_id)
+    except HistoryError:
+        return render_template("errors/404.html", title="Solicitud no encontrada"), 404
+
+    return render_template(
+        "request_detail.html",
+        title=f"Solicitud {detail['public_code']}",
+        detail=detail,
+        item_statuses=ITEM_STATUSES,
+    )

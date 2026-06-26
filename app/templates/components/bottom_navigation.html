@@ -2,7 +2,7 @@
   <div class="mx-auto grid max-w-md grid-cols-4 gap-1">
     <a class="rounded-md px-2 py-2 text-center text-xs font-medium text-brand-red" href="{{ url_for('main.index') }}">Inicio</a>
     <a class="rounded-md px-2 py-2 text-center text-xs font-medium text-slate-700" href="{{ url_for('main.request_new') }}">Solicitar</a>
-    <a class="rounded-md px-2 py-2 text-center text-xs font-medium text-slate-700" href="/bandeja-salida">Bandeja</a>
+    <a class="rounded-md px-2 py-2 text-center text-xs font-medium text-slate-700" href="{{ url_for('main.request_history') }}">Historial</a>
     <a class="rounded-md px-2 py-2 text-center text-xs font-medium text-slate-700" href="{{ url_for('main.doctors_page') }}">Medicos</a>
   </div>
 </nav>

@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="mx-auto grid max-w-6xl gap-5 lg:grid-cols-[1fr_0.8fr] lg:items-start" data-request-detail>
+    <div class="grid gap-5">
+      <div>
+        <p class="text-sm font-semibold uppercase tracking-normal text-brand-red">Detalle</p>
+        <h1 class="mt-2 text-3xl font-semibold text-slate-950">Solicitud {{ detail.public_code }}</h1>
+        <p class="mt-3 text-sm leading-6 text-slate-600">Estado de envio: {{ detail.request_status }}. Estado general de items: {{ detail.item_status_label }}.</p>
+      </div>
+
+      <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-soft">
+        <dl class="grid gap-3 text-sm sm:grid-cols-2">
+          <div>
+            <dt class="font-semibold text-slate-900">Fecha</dt>
+            <dd class="mt-1 text-slate-600">{{ detail.created_at.strftime("%Y-%m-%d %H:%M") }}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-slate-900">Medico</dt>
+            <dd class="mt-1 text-slate-600">{{ detail.doctor.title }} {{ detail.doctor.full_name }} - {{ detail.doctor.email }}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-slate-900">Paciente</dt>
+            <dd class="mt-1 text-slate-600">{{ detail.patient.full_name }}</dd>
+          </div>
+          <div>
+            <dt class="font-semibold text-slate-900">Items</dt>
+            <dd class="mt-1 text-slate-600">{{ detail.items_count }}</dd>
+          </div>
+        </dl>
+      </article>
+
+      <div class="grid gap-3">
+        {% for item in detail.items_payload %}
+          <article class="rounded-lg border border-slate-200 bg-white p-4 shadow-soft" data-request-item-status data-item-id="{{ item.id }}">
+            <div class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-start">
+              <div>
+                <h2 class="text-lg font-semibold text-slate-950">{{ item.medication_name }}</h2>
+                <p class="mt-1 text-sm text-slate-600">{{ item.presentation_type }}, {{ item.dose_value }} {{ item.dose_unit }}, {{ item.boxes }} caja(s)</p>
+              </div>
+              <span class="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700" data-item-status-label>{{ item.status_label }}</span>
+            </div>
+            <div class="mt-4 grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
+              <label class="grid gap-1 text-sm font-medium text-slate-800">
+                Estado del medicamento
+                <select class="min-h-11 rounded-md border border-slate-300 bg-white px-3 py-2 text-base" data-item-status-select>
+                  {% for status, label in item_statuses.items() %}
+                    <option value="{{ status }}" {% if item.status == status %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </label>
+              <button class="min-h-11 rounded-md bg-brand-red px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500" type="button" data-save-item-status>Guardar estado</button>
+            </div>
+            <p class="mt-2 text-sm text-slate-600" data-item-status-message>El cambio afecta solo este medicamento.</p>
+          </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="grid gap-4">
+      <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-soft">
+        <h2 class="text-lg font-semibold text-slate-950">Acciones</h2>
+        <div class="mt-3 grid gap-2">
+          <a class="min-h-11 rounded-md border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50" href="{{ url_for('main.request_email_preview', request_id=detail.id) }}">Ver correo</a>
+          <a class="min-h-11 rounded-md border border-slate-300 px-4 py-2 text-center text-sm font-semibold text-slate-800 hover:bg-slate-50" href="{{ url_for('main.request_history') }}">Volver al historial</a>
+        </div>
+      </article>
+
+      <article class="rounded-lg border border-slate-200 bg-white p-5 shadow-soft">
+        <h2 class="text-lg font-semibold text-slate-950">Bandeja de salida</h2>
+        {% if detail.outbox_messages %}
+          <div class="mt-3 grid gap-3">
+            {% for message in detail.outbox_messages %}
+              <div class="rounded-md border border-slate-200 p-3" data-outbox-message data-outbox-id="{{ message.id }}">
+                <div class="flex items-center justify-between gap-3">
+                  <span class="text-sm font-semibold text-slate-900" data-outbox-status>{{ message.status }}</span>
+                  <span class="text-xs text-slate-500">Intentos: <span data-outbox-attempts>{{ message.attempts }}</span></span>
+                </div>
+                <p class="mt-2 text-sm text-slate-600">{{ message.subject }}</p>
+                <p class="mt-2 text-sm text-amber-800" data-outbox-error>{{ message.last_error or "" }}</p>
+                <p class="hidden" data-outbox-sent>{{ message.sent_at.isoformat() if message.sent_at else "" }}</p>
+                <button class="mt-3 min-h-11 w-full rounded-md bg-brand-red px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500" type="button" data-retry-outbox {% if message.status == "SENT" %}disabled{% endif %}>Reintentar envio</button>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="mt-3 text-sm text-slate-600">Todavia no hay correo en bandeja para esta solicitud.</p>
+        {% endif %}
+      </article>
+    </aside>
+  </section>
+{% endblock %}

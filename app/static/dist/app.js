@@ -528,10 +528,40 @@ const outboxPage = {
   }
 };
 
+const requestDetail = {
+  init() {
+    document.querySelectorAll("[data-request-item-status]").forEach((card) => {
+      const select = card.querySelector("[data-item-status-select]");
+      const button = card.querySelector("[data-save-item-status]");
+      const message = card.querySelector("[data-item-status-message]");
+      const label = card.querySelector("[data-item-status-label]");
+
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        message.textContent = "Guardando estado...";
+
+        try {
+          const payload = await medicationCatalog.request(`/api/request-items/${card.dataset.itemId}/status`, {
+            method: "PUT",
+            body: JSON.stringify({ status: select.value })
+          });
+          label.textContent = payload.item.status_label;
+          message.textContent = payload.audit_created ? "Estado actualizado y auditado." : "El estado no tenia cambios.";
+        } catch (error) {
+          message.textContent = error.message;
+        } finally {
+          button.disabled = false;
+        }
+      });
+    });
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.dataset.appReady = "true";
   medicationCatalog.init();
   requestForm.init();
   emailPreview.init();
   outboxPage.init();
+  requestDetail.init();
 });

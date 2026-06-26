@@ -25,6 +25,7 @@ from app.services.email_outbox import (
     outbox_to_dict,
     retry_outbox_message,
 )
+from app.services.request_history import HistoryError, item_to_dict, update_request_item_status
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -46,6 +47,11 @@ def handle_request_error(error):
 
 @api_bp.errorhandler(EmailOutboxError)
 def handle_email_outbox_error(error):
+    return jsonify({"ok": False, "error": str(error)}), error.status_code
+
+
+@api_bp.errorhandler(HistoryError)
+def handle_history_error(error):
     return jsonify({"ok": False, "error": str(error)}), error.status_code
 
 
@@ -136,3 +142,20 @@ def request_email_send(request_id):
 def outbox_retry(outbox_id):
     outbox_message = retry_outbox_message(outbox_id)
     return jsonify({"ok": True, "outbox": outbox_to_dict(outbox_message)})
+
+
+@api_bp.put("/request-items/<int:item_id>/status")
+def request_item_status_update(item_id):
+    payload = request.get_json(silent=True) or {}
+    item, audit = update_request_item_status(
+        item_id,
+        payload.get("status"),
+        ip_address=request.remote_addr,
+    )
+    return jsonify(
+        {
+            "ok": True,
+            "item": item_to_dict(item),
+            "audit_created": audit is not None,
+        }
+    )
