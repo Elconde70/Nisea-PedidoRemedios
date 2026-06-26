@@ -9,6 +9,13 @@ class BaseConfig:
     TEMPLATES_AUTO_RELOAD = False
     SQLALCHEMY_DATABASE_URI = os.getenv("DATABASE_URL", "sqlite:///medicamentos.sqlite")
     SQLALCHEMY_TRACK_MODIFICATIONS = False
+    EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "fake")
+    MAIL_DEFAULT_SENDER = os.getenv("MAIL_DEFAULT_SENDER", "")
+    SMTP_HOST = os.getenv("SMTP_HOST", "")
+    SMTP_PORT = int(os.getenv("SMTP_PORT", "587"))
+    SMTP_USERNAME = os.getenv("SMTP_USERNAME", "")
+    SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+    SMTP_USE_TLS = os.getenv("SMTP_USE_TLS", "1").strip().lower() in {"1", "true", "yes", "on"}
 
 
 class DevelopmentConfig(BaseConfig):

@@ -19,6 +19,12 @@ from app.services.patient_doctors import (
     update_doctor,
 )
 from app.services.medication_requests import RequestError, create_pending_request, request_to_dict
+from app.services.email_outbox import (
+    EmailOutboxError,
+    confirm_and_send_request_email,
+    outbox_to_dict,
+    retry_outbox_message,
+)
 
 api_bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -35,6 +41,11 @@ def handle_directory_error(error):
 
 @api_bp.errorhandler(RequestError)
 def handle_request_error(error):
+    return jsonify({"ok": False, "error": str(error)}), error.status_code
+
+
+@api_bp.errorhandler(EmailOutboxError)
+def handle_email_outbox_error(error):
     return jsonify({"ok": False, "error": str(error)}), error.status_code
 
 
@@ -108,3 +119,20 @@ def doctors_reactivate(doctor_id):
 def requests_create():
     medication_request = create_pending_request(request.get_json(silent=True) or {})
     return jsonify({"ok": True, "request": request_to_dict(medication_request)}), 201
+
+
+@api_bp.post("/requests/<int:request_id>/email/send")
+def request_email_send(request_id):
+    payload = request.get_json(silent=True) or {}
+    outbox_message = confirm_and_send_request_email(
+        request_id,
+        subject=payload.get("subject"),
+        note=payload.get("note"),
+    )
+    return jsonify({"ok": True, "outbox": outbox_to_dict(outbox_message)})
+
+
+@api_bp.post("/outbox/<int:outbox_id>/retry")
+def outbox_retry(outbox_id):
+    outbox_message = retry_outbox_message(outbox_id)
+    return jsonify({"ok": True, "outbox": outbox_to_dict(outbox_message)})

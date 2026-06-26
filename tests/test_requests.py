@@ -206,7 +206,7 @@ def test_new_request_page_is_card_based(client, db):
     html = response.get_data(as_text=True)
 
     assert response.status_code == 200
-    assert "Guardar solicitud pendiente" in html
+    assert "Guardar y revisar correo" in html
     assert "data-request-item-template" in html
     assert "Agregar medicamento" in html
     assert "Confirmar duplicados" in html

@@ -421,7 +421,8 @@ const requestForm = {
         method: "POST",
         body: JSON.stringify(body)
       });
-      message.textContent = `Solicitud ${payload.request.public_code} guardada como pendiente.`;
+      message.textContent = `Solicitud ${payload.request.public_code} guardada. Abriendo vista previa...`;
+      window.location.href = `/solicitudes/${payload.request.id}/correo`;
     } catch (error) {
       message.textContent = error.message;
       button.disabled = false;
@@ -453,8 +454,84 @@ const requestForm = {
   }
 };
 
+const emailPreview = {
+  init() {
+    document.querySelectorAll("[data-email-preview]").forEach((root) => {
+      const form = root.querySelector("[data-email-form]");
+      const button = root.querySelector("[data-send-email]");
+      const message = root.querySelector("[data-email-message]");
+      const status = root.querySelector("[data-request-status]");
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        button.disabled = true;
+        message.textContent = "Enviando correo...";
+
+        try {
+          const payload = await medicationCatalog.request(`/api/requests/${root.dataset.requestId}/email/send`, {
+            method: "POST",
+            body: JSON.stringify({
+              subject: root.querySelector("[data-email-subject]").value,
+              note: root.querySelector("[data-email-note]").value
+            })
+          });
+          status.textContent = payload.outbox.status === "SENT" ? "SENT" : "EMAIL_ERROR";
+          if (payload.outbox.status === "SENT") {
+            message.textContent = "Correo enviado correctamente.";
+          } else {
+            message.textContent = payload.outbox.last_error || "El envio fallo y quedo en bandeja para reintentar.";
+            button.disabled = false;
+          }
+        } catch (error) {
+          message.textContent = error.message;
+          button.disabled = false;
+        }
+      });
+    });
+  }
+};
+
+const outboxPage = {
+  init() {
+    document.querySelectorAll("[data-outbox-message]").forEach((card) => {
+      const button = card.querySelector("[data-retry-outbox]");
+      if (!button) return;
+
+      button.addEventListener("click", async () => {
+        button.disabled = true;
+        const status = card.querySelector("[data-outbox-status]");
+        const attempts = card.querySelector("[data-outbox-attempts]");
+        const sent = card.querySelector("[data-outbox-sent]");
+        const error = card.querySelector("[data-outbox-error]");
+        status.textContent = "PROCESSING";
+        error.textContent = "";
+
+        try {
+          const payload = await medicationCatalog.request(`/api/outbox/${card.dataset.outboxId}/retry`, {
+            method: "POST",
+            body: JSON.stringify({})
+          });
+          status.textContent = payload.outbox.status;
+          attempts.textContent = String(payload.outbox.attempts);
+          sent.textContent = payload.outbox.sent_at || "Pendiente";
+          error.textContent = payload.outbox.last_error || "";
+          if (payload.outbox.status !== "SENT") {
+            button.disabled = false;
+          }
+        } catch (requestError) {
+          status.textContent = "ERROR";
+          error.textContent = requestError.message;
+          button.disabled = false;
+        }
+      });
+    });
+  }
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   document.documentElement.dataset.appReady = "true";
   medicationCatalog.init();
   requestForm.init();
+  emailPreview.init();
+  outboxPage.init();
 });

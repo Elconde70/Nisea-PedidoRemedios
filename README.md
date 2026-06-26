@@ -4,7 +4,7 @@ Aplicacion web Flask para solicitud y seguimiento de medicamentos.
 
 ## Estado
 
-Fase 5: flujo de solicitud pendiente con paciente, medico, medicamentos y presentaciones, sin envio de correo.
+Fase 6: solicitud, vista previa segura de correo, envio por proveedor configurable y bandeja de salida con reintentos.
 
 ## Requisitos
 
@@ -42,3 +42,5 @@ npm run build
 ## Variables de entorno
 
 Copiar `.env.example` a `.env` para configuracion local. No guardar secretos reales en Git.
+
+Para desarrollo y pruebas, `EMAIL_PROVIDER=fake` evita envios reales. Para produccion, usar `EMAIL_PROVIDER=smtp` y configurar `MAIL_DEFAULT_SENDER`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD` y `SMTP_USE_TLS`.

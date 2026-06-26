@@ -11,7 +11,8 @@ from app.services.patient_doctors import (
     update_active_patient,
     update_doctor,
 )
-from app.models import Medication
+from app.models import Medication, OutboxMessage
+from app.services.email_outbox import EmailOutboxError, preview_request_email
 
 main_bp = Blueprint("main", __name__)
 
@@ -21,13 +22,13 @@ def index():
     sections = [
         {
             "title": "Nueva solicitud",
-            "description": "Crear un pedido de medicamentos cuando el flujo este disponible.",
-            "label": "Proximamente",
+            "description": "Crear un pedido, revisarlo y enviarlo por correo.",
+            "label": "Disponible",
         },
         {
-            "title": "Historial",
-            "description": "Consultar solicitudes anteriores y su estado.",
-            "label": "Proximamente",
+            "title": "Bandeja de salida",
+            "description": "Revisar envios, errores y reintentos.",
+            "label": "Fase 6",
         },
         {
             "title": "Calendario",
@@ -130,3 +131,26 @@ def request_new():
         doctors=doctors,
         medications=medications,
     )
+
+
+@main_bp.get("/solicitudes/<int:request_id>/correo")
+def request_email_preview(request_id):
+    try:
+        preview = preview_request_email(request_id)
+    except EmailOutboxError:
+        return render_template("errors/404.html", title="Solicitud no encontrada"), 404
+
+    return render_template(
+        "email_preview.html",
+        title="Vista previa de correo",
+        request=preview["request"],
+        recipient=preview["recipient"],
+        subject=preview["subject"],
+        html_body=preview["html_body"],
+    )
+
+
+@main_bp.get("/bandeja-salida")
+def outbox_page():
+    messages = OutboxMessage.query.order_by(OutboxMessage.created_at.desc(), OutboxMessage.id.desc()).all()
+    return render_template("outbox.html", title="Bandeja de salida", messages=messages)

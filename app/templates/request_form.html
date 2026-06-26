@@ -4,8 +4,8 @@
   <section class="mx-auto max-w-5xl" data-request-form>
     <div class="mb-5">
       <p class="text-sm font-semibold uppercase tracking-normal text-brand-red">Nueva solicitud</p>
-      <h1 class="mt-2 text-3xl font-semibold text-slate-950">Guardar solicitud pendiente</h1>
-      <p class="mt-3 text-sm leading-6 text-slate-600">La solicitud se guarda sin enviar correo. El envio y la bandeja quedan para la proxima fase.</p>
+      <h1 class="mt-2 text-3xl font-semibold text-slate-950">Crear solicitud</h1>
+      <p class="mt-3 text-sm leading-6 text-slate-600">Primero se guarda la solicitud y despues se revisa el correo antes de enviarlo.</p>
     </div>
 
     <div class="grid gap-5 lg:grid-cols-[1fr_0.85fr] lg:items-start">
@@ -46,7 +46,7 @@
 
         <div class="grid gap-2">
           <p class="text-sm text-slate-600" data-request-message>Completa medico y medicamentos para guardar.</p>
-          <button class="min-h-11 rounded-md bg-brand-red px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500" type="submit" data-save-request {% if not doctors %}disabled{% endif %}>Guardar solicitud pendiente</button>
+          <button class="min-h-11 rounded-md bg-brand-red px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500" type="submit" data-save-request {% if not doctors %}disabled{% endif %}>Guardar y revisar correo</button>
         </div>
       </form>
 
@@ -57,6 +57,7 @@
           <li>La presentacion elegida se copia historicamente.</li>
           <li>Si editas una presentacion existente, se guarda como nueva.</li>
           <li>El doble clic no crea dos solicitudes iguales.</li>
+          <li>El correo se confirma desde una vista previa segura.</li>
         </ul>
       </aside>
     </div>
